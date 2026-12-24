@@ -22,6 +22,6 @@ export class Input{
  }
  const k=data.get(this.slots[0]),f=data.get(this.slots[1]);const key=(...a)=>a.some(x=>this.keys.has(x)),edge=(...a)=>a.some(x=>this.edges.has(x));
  const any=(a,n)=>!!a?.slice(0,n).some(Boolean);
- const result={start:this.startEdge,kx:k?.dir[0]||(+key('KeyD')-+key('KeyA')),jump:any(k?.edge,4)||edge('KeyW','Space'),hold:any(k?.held,4)||key('KeyW','Space'),fx:f?.dir[0]||(+key('ArrowRight')-+key('ArrowLeft')),fy:f?.dir[1]||(+key('ArrowDown')-+key('ArrowUp')),pulse:any(f?.edge,this.sparkle?8:1)||edge('Enter','ShiftRight')||this.click,reset:edge('KeyR'),mute:edge('KeyM'),active:[k,f].map(v=>!!v&&(v.held.some(Boolean)||Math.hypot(...v.dir)>.1))};this.edges.clear();this.click=false;return result;
+ const menuPad=k||f;const result={menuX:menuPad?.dir[0]||0,menuY:menuPad?.dir[1]||0,confirm:!!(k?.edge.slice(0,4).some(Boolean)||f?.edge.slice(0,4).some(Boolean))||edge('Enter','Space'),start:this.startEdge,kx:k?.dir[0]||(+key('KeyD')-+key('KeyA')),jump:any(k?.edge,4)||edge('KeyW','Space'),hold:any(k?.held,4)||key('KeyW','Space'),fx:f?.dir[0]||(+key('ArrowRight')-+key('ArrowLeft')),fy:f?.dir[1]||(+key('ArrowDown')-+key('ArrowUp')),pulse:any(f?.edge,this.sparkle?8:1)||edge('Enter','ShiftRight')||this.click,reset:edge('KeyR'),mute:edge('KeyM'),active:[k,f].map(v=>!!v&&(v.held.some(Boolean)||Math.hypot(...v.dir)>.1))};this.edges.clear();this.click=false;return result;
  }
 }
