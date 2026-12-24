@@ -1,4 +1,4 @@
-import {Input} from './input.js';
+import {Input} from './input.js?v=4';
 import * as audio from './audio.js';
 import * as art from './art.js';
 const $=id=>document.getElementById(id),canvas=$('world'),c=canvas.getContext('2d'),input=new Input();
