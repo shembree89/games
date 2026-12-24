@@ -8,7 +8,7 @@ const platforms=[{x:0,y:610,w:530,h:110},{x:670,y:610,w:610,h:110},{x:260,y:460,
 let k,f,crate,berries,particles,pulses,state='TITLE',last=0,clock=0;
 function reset(){k={x:100,y:540,w:48,h:64,vx:0,vy:0,ground:false,coyote:0,buffer:0,boost:0,sx:1,sy:1,safe:[100,540],rescue:0};f={x:200,y:430,vx:0,vy:0};crate={x:370,y:550,w:60,h:60,vy:0};berries=[[320,360],[850,280],[1130,200]].map(([x,y])=>({x,y,got:false}));particles=[];pulses=[]}
 reset();
-function menu(){ $('menu').hidden=state==='PLAYING';$('subtitle').textContent=state==='TITLE'?'Press any button on each controller to join':'Paused — swap roles or keep playing';$('start').textContent=state==='TITLE'?'▶ Play':'▶ Resume'}
+const menuIds=['start','swap','mode'];let selection=0,navLatch=0;function highlight(){menuIds.forEach((id,i)=>$(id).classList.toggle('selected',i===selection))}function navigate(a){const axis=Math.abs(a.menuX)>=Math.abs(a.menuY)?a.menuX:a.menuY;const dir=Math.abs(axis)>.55?Math.sign(axis):0;if(dir&&!navLatch){selection=(selection+dir+menuIds.length)%menuIds.length;highlight();audio.sound('berry')}navLatch=dir;if(a.confirm&&!input.joined)$(menuIds[selection]).click()}function menu(){selection=0;navLatch=0;highlight(); $('menu').hidden=state==='PLAYING';$('subtitle').textContent=state==='TITLE'?'Press any button on each controller to join':'Paused — swap roles or keep playing';$('start').textContent=state==='TITLE'?'▶ Play':'▶ Resume'}
 function start(){audio.unlock();state='PLAYING';menu()}
 function pause(){if(state==='TITLE')return;state=state==='PLAYING'?'PAUSE':'PLAYING';menu()}
 function swap(){input.swap();audio.sound('join')}
@@ -51,9 +51,9 @@ function draw(){art.background(c,clock);c.fillStyle='#72c7dc';c.fillRect(530,660
  for(const p of particles){c.globalAlpha=Math.min(1,p.life*2);c.fillStyle='#ffda69';c.beginPath();c.arc(p.x,p.y,3,0,Math.PI*2);c.fill()}c.globalAlpha=1;
  c.font='bold 28px system-ui';c.fillStyle='#36516a';c.fillText('★ '+berries.filter(b=>b.got).length+' / 3',1090,105);
 }
-function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;clock+=dt;const a=input.poll();if(input.joined){audio.unlock();audio.sound('join')}if(input.swapEdge)swap();if(state==='TITLE'){if(a.start&&!input.joined)start()}else if(input.pauseEdge)pause();else if(state==='PAUSE'&&a.start)start();if(a.mute)mute();if(a.reset)reset();
- if(state==='TITLE')$('subtitle').textContent=input.slots.some(x=>x!==null)?'🎮 Ready! Press a face button or Start to play · Select or L3 to swap':'Press any button to join · One or two controllers';
+function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;clock+=dt;const a=input.poll();if(input.joined){audio.unlock();audio.sound('join')}const before=state;if(input.swapEdge)swap();if(state==='PLAYING'){if(input.pauseEdge)pause()}else if(input.pauseEdge&&!input.joined){start()}else{navigate(a)}if(a.mute)mute();if(a.reset)reset();
+ if(state==='TITLE')$('subtitle').textContent=input.slots.some(x=>x!==null)?'🎮 Stick / D-pad: choose · A: confirm · Start: play':'Press any button to join · One or two controllers';
  for(const [i,id] of ['k','f'].entries()){ $(id+'status').textContent=input.slots[i]!==null?'🎮 ✓':'🎮 …';$(i?'flyCard':'knightCard').style.transform=a.active[i]?'scale(1.05)':'none'}
  $('status').textContent=(input.slots.filter(x=>x!==null).length===1?(input.slots[0]!==null?'🛡️ Knight':'✨ Firefly')+' · Select / L3 to swap': '')+' '+input.slots.map((s,i)=>s===null&&input.ever[i]?(i?'✨':'🛡️')+' controller sleeping — press to wake':'').filter(Boolean).join(' · ');
- if(state==='PLAYING')step(dt,input.swapEdge?{...a,kx:0,fx:0,fy:0,jump:false,pulse:false}:a);draw();requestAnimationFrame(frame)}
+ if(state==='PLAYING'&&before==='PLAYING')step(dt,input.swapEdge?{...a,kx:0,fx:0,fy:0,jump:false,pulse:false}:a);draw();requestAnimationFrame(frame)}
 menu();requestAnimationFrame(frame);
