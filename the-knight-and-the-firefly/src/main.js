@@ -14,7 +14,7 @@ function pause(){if(state==='TITLE')return;state=state==='PLAYING'?'PAUSE':'PLAY
 function swap(){input.swap();audio.sound('join')}
 function mode(){input.sparkle=!input.sparkle;$('mode').textContent=input.sparkle?'✨ Sparkle':'⚡ Trickster'}
 function mute(){ $('mute').textContent=audio.toggle()?'🔇':'♫'}
-$('start').onclick=start;$('pause').onclick=pause;$('swap').onclick=swap;$('mode').onclick=mode;$('mute').onclick=mute;
+$('quickSwap').onclick=swap;$('start').onclick=start;$('pause').onclick=pause;$('swap').onclick=swap;$('mode').onclick=mode;$('mute').onclick=mute;
 window.addEventListener('pointerdown',audio.unlock);window.addEventListener('keydown',audio.unlock);
 canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=canvas.getBoundingClientRect();input.mouse=[(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height]});
 canvas.addEventListener('pointerleave',()=>input.mouse=null);canvas.addEventListener('pointerdown',()=>{input.click=true});
@@ -51,9 +51,9 @@ function draw(){art.background(c,clock);c.fillStyle='#72c7dc';c.fillRect(530,660
  for(const p of particles){c.globalAlpha=Math.min(1,p.life*2);c.fillStyle='#ffda69';c.beginPath();c.arc(p.x,p.y,3,0,Math.PI*2);c.fill()}c.globalAlpha=1;
  c.font='bold 28px system-ui';c.fillStyle='#36516a';c.fillText('★ '+berries.filter(b=>b.got).length+' / 3',1090,105);
 }
-function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;clock+=dt;const a=input.poll();if(input.joined){audio.unlock();audio.sound('join')}if(input.swapEdge)swap();if(input.pauseEdge)pause();if(a.mute)mute();if(a.reset)reset();
- if(state==='TITLE'&&input.slots.every(x=>x!==null)&&a.jump)start();
+function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;clock+=dt;const a=input.poll();if(input.joined){audio.unlock();audio.sound('join')}if(input.swapEdge)swap();if(state==='TITLE'){if(a.start&&!input.joined)start()}else if(input.pauseEdge)pause();else if(state==='PAUSE'&&a.start)start();if(a.mute)mute();if(a.reset)reset();
+ if(state==='TITLE')$('subtitle').textContent=input.slots.some(x=>x!==null)?'🎮 Ready! Press a face button or Start to play · Select or L3 to swap':'Press any button to join · One or two controllers';
  for(const [i,id] of ['k','f'].entries()){ $(id+'status').textContent=input.slots[i]!==null?'🎮 ✓':'🎮 …';$(i?'flyCard':'knightCard').style.transform=a.active[i]?'scale(1.05)':'none'}
- $('status').textContent=input.slots.map((s,i)=>s===null&&input.ever[i]?(i?'✨':'🛡️')+' controller sleeping — press to wake':'').filter(Boolean).join(' · ');
- if(state==='PLAYING')step(dt,a);draw();requestAnimationFrame(frame)}
+ $('status').textContent=(input.slots.filter(x=>x!==null).length===1?(input.slots[0]!==null?'🛡️ Knight':'✨ Firefly')+' · Select / L3 to swap': '')+' '+input.slots.map((s,i)=>s===null&&input.ever[i]?(i?'✨':'🛡️')+' controller sleeping — press to wake':'').filter(Boolean).join(' · ');
+ if(state==='PLAYING')step(dt,input.swapEdge?{...a,kx:0,fx:0,fy:0,jump:false,pulse:false}:a);draw();requestAnimationFrame(frame)}
 menu();requestAnimationFrame(frame);
