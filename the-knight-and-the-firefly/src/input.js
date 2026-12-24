@@ -10,7 +10,7 @@ export class Input{
  }
  drop(index){const i=this.slots.indexOf(index);if(i>=0)this.slots[i]=null}
  swap(){this.slots.reverse();this.ids.reverse();this.ever.reverse()}
- poll(){const pads=Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected);this.joined=false;this.swapEdge=this.edges.has('Tab');this.pauseEdge=this.edges.has('KeyP')||this.edges.has('Escape');
+ poll(){const pads=Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected);this.joined=false;this.startEdge=false;this.swapEdge=this.edges.has('Tab');this.pauseEdge=this.edges.has('KeyP')||this.edges.has('Escape');
  for(const index of this.slots)if(index!==null&&!pads.some(p=>p.index===index))this.drop(index);
  const data=new Map;
  for(const p of pads){const raw=p.buttons.map(pressed);let armed=this.ready.get(p.index);if(!armed){armed=raw.map(v=>!v);this.ready.set(p.index,armed); // first visible press can wake a controller
@@ -18,10 +18,10 @@ export class Input{
  }
  raw.forEach((v,i)=>{if(!v)armed[i]=true});const held=raw.map((v,i)=>v&&armed[i]);const old=this.prev.get(p.index)||[];const edge=held.map((v,i)=>v&&!old[i]);this.prev.set(p.index,held);
  if(edge.some(Boolean)&&!this.slots.includes(p.index)){let i=this.ids.findIndex((id,j)=>id===p.id&&this.slots[j]===null);if(i<0)i=this.slots.indexOf(null);if(i>=0){this.slots[i]=p.index;this.ids[i]=p.id;this.ever[i]=true;this.joined=true}}
- if(this.slots.includes(p.index)){this.swapEdge||=!!edge[8];this.pauseEdge||=!!edge[9]}data.set(p.index,{held,edge,dir:direction(p)});
+ if(this.slots.includes(p.index)){this.swapEdge||=!!edge[8]||!!edge[10];this.pauseEdge||=!!edge[9];this.startEdge||=edge.slice(0,4).some(Boolean)||!!edge[9]}data.set(p.index,{held,edge,dir:direction(p)});
  }
  const k=data.get(this.slots[0]),f=data.get(this.slots[1]);const key=(...a)=>a.some(x=>this.keys.has(x)),edge=(...a)=>a.some(x=>this.edges.has(x));
  const any=(a,n)=>!!a?.slice(0,n).some(Boolean);
- const result={kx:k?.dir[0]||(+key('KeyD')-+key('KeyA')),jump:any(k?.edge,4)||edge('KeyW','Space'),hold:any(k?.held,4)||key('KeyW','Space'),fx:f?.dir[0]||(+key('ArrowRight')-+key('ArrowLeft')),fy:f?.dir[1]||(+key('ArrowDown')-+key('ArrowUp')),pulse:any(f?.edge,this.sparkle?8:1)||edge('Enter','ShiftRight')||this.click,reset:edge('KeyR'),mute:edge('KeyM'),active:[k,f].map(v=>!!v&&(v.held.some(Boolean)||Math.hypot(...v.dir)>.1))};this.edges.clear();this.click=false;return result;
+ const result={start:this.startEdge,kx:k?.dir[0]||(+key('KeyD')-+key('KeyA')),jump:any(k?.edge,4)||edge('KeyW','Space'),hold:any(k?.held,4)||key('KeyW','Space'),fx:f?.dir[0]||(+key('ArrowRight')-+key('ArrowLeft')),fy:f?.dir[1]||(+key('ArrowDown')-+key('ArrowUp')),pulse:any(f?.edge,this.sparkle?8:1)||edge('Enter','ShiftRight')||this.click,reset:edge('KeyR'),mute:edge('KeyM'),active:[k,f].map(v=>!!v&&(v.held.some(Boolean)||Math.hypot(...v.dir)>.1))};this.edges.clear();this.click=false;return result;
  }
 }
