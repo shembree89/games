@@ -6,5 +6,13 @@
     "description": "Tap to fly through floating islands!",
     "category": "Flying · Arcade",
     "color": "#bceaff"
+  },
+  {
+    "title": "The Knight & The Firefly",
+    "path": "the-knight-and-the-firefly/",
+    "icon": "🛡️✨",
+    "description": "A cozy two-player controller playground. Milestone 1.",
+    "category": "Couch co-op · Prototype",
+    "color": "#ffe5a8"
   }
 ]
